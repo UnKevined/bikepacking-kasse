@@ -127,6 +127,11 @@ pre{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radi
     <div class="sub" id="homeSub"></div>
   </header>
   <main>
+    <div class="card" id="syncBanner" hidden>
+      <h3>⚠️ Sync noch nicht eingerichtet</h3>
+      <p class="hint" style="margin-top:0">Ohne Datenbank bleibt jedes Event nur auf diesem Handy. Die Einrichtung dauert ca. 5 Minuten, ist kostenlos und läuft bei Google Firebase (nicht bei GitHub).</p>
+      <button class="btn big" id="syncSetup" type="button">☁️ Jetzt einrichten</button>
+    </div>
     <div class="card"><button class="btn big" id="newEv" type="button">➕ Neues Event</button></div>
     <div id="evList"></div>
     <div class="card">
@@ -306,9 +311,9 @@ pre{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radi
     <label class="f" for="cfgUrl">Datenbank-URL</label>
     <input id="cfgUrl" placeholder="https://DEIN-PROJEKT-default-rtdb.europe-west1.firebasedatabase.app" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="warn" id="cfgMsg" hidden></div>
-    <details style="margin-top:10px"><summary class="hint">Anleitung &amp; Regeln anzeigen</summary>
+    <details open style="margin-top:10px"><summary class="hint">Anleitung &amp; Regeln</summary>
       <ol class="steps">
-        <li><code>console.firebase.google.com</code> → Projekt hinzufügen (Analytics aus).</li>
+        <li><a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> öffnen, mit Google-Konto anmelden → „Projekt erstellen“ (Analytics aus).</li>
         <li>Build → Realtime Database → Datenbank erstellen (Region Europa, „Gesperrter Modus“).</li>
         <li>Reiter „Regeln“ → folgendes einfügen → Veröffentlichen:</li>
       </ol>
@@ -2966,6 +2971,7 @@ function renderLive(force){
 /* ---------- Rendern: Start ---------- */
 function renderHome(){
   document.title='Bikepacking Kasse';
+  $('#syncBanner').hidden=!!GDB;
   $('#homeSub').textContent=GDB?'☁️ Sync aktiv – Events werden live geteilt':'📴 Sync nicht eingerichtet – Events bleiben nur auf diesem Gerät (⚙️ Sync)';
   const list=[...EV].sort((a,b)=>(b.last||0)-(a.last||0));
   if(!list.length){ $('#evList').innerHTML='<div class="card empty">Noch kein Event. Lege eins an oder tritt per Link/QR bei.</div>'; return; }
@@ -3103,6 +3109,7 @@ $('#fileIn').onchange=e=>{
   r.readAsText(f); e.target.value='';
 };
 
+$('#syncSetup').onclick=()=>$('#cfgBtn').click();
 /* Sync-Einstellungen */
 function cfgMsg(t){ const m=$('#cfgMsg'); m.hidden=!t; m.textContent=t||''; }
 $('#cfgBtn').onclick=()=>{ $('#cfgUrl').value=GDB; $('#cfgUrl').disabled=!!normDb(HARD_DB); cfgMsg(normDb(HARD_DB)?'Server ist fest in der Seite hinterlegt.':''); $('#cfgModal').classList.add('on'); };
